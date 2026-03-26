@@ -2,9 +2,12 @@
   "name": "sql-practice",
   "version": "1.0.0",
   "description": "SQL Practice API",
-  "main": "index.ts",
+  "main": "src/index.ts",
   "author": "Veniamin Polazhynets",
   "license": "MIT",
+  "scripts": {
+    "dev": "ts-node-dev src/index.ts"
+  },
   "dependencies": {
     "express": "^5.2.1",
     "pg": "^8.20.0"
@@ -12,6 +15,7 @@
   "devDependencies": {
     "@types/express": "^5.0.6",
     "@types/node": "^25.5.0",
+    "@types/pg": "^8.20.0",
     "prettier": "^3.8.1",
     "ts-node-dev": "^2.0.0",
     "typescript": "^6.0.2"
