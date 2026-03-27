@@ -1,18 +1,23 @@
 import express, { Request, Response } from "express";
 import { pool } from "../db/db";
+import { articlesService } from "../services/articles.service";
+import { articleValidation } from "../middleware/article.validation";
 
 export const articlesRouter = express.Router();
 
-articlesRouter.get("/", async (req: Request, res: Response) => {
-    const result = await pool.query("SELECT * FROM articles");
-    res.json(result.rows);
-});
+articlesRouter.post(
+    "/",
+    articleValidation,
+    async (req: Request, res: Response) => {
+        const result = await articlesService.postArticle(req.body);
 
-articlesRouter.post("/", async (req: Request, res: Response) => {
-    const { title, text } = req.body;
+        res.status(201).json(result);
+    },
+);
+
+articlesRouter.get("/", async (req: Request, res: Response) => {
     const result = await pool.query(
-        "INSERT INTO articles (title, text) VALUES ($1, $2) RETURNING *",
-        [title, text],
+        "SELECT id, title, text, created_at FROM articles ORDER BY id",
     );
-    res.json(result.rows[0]);
+    res.json(result.rows);
 });
