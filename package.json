@@ -1,7 +1,7 @@
 {
-  "name": "sql-practice",
+  "name": "blog-api",
   "version": "1.0.0",
-  "description": "SQL Practice API",
+  "description": "Blog API (SQL Practice)",
   "main": "src/index.ts",
   "author": "Veniamin Polazhynets",
   "license": "MIT",
