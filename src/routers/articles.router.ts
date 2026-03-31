@@ -1,4 +1,4 @@
-import express, { Request, Response } from "express";
+import express, { NextFunction, Request, Response } from "express";
 import { pool } from "../db/db";
 import { articlesService } from "../services/articles.service";
 import { articleValidation } from "../middleware/article.validation";
@@ -8,10 +8,13 @@ export const articlesRouter = express.Router();
 articlesRouter.post(
     "/",
     articleValidation,
-    async (req: Request, res: Response) => {
-        const result = await articlesService.postArticle(req.body);
-
-        res.status(201).json(result);
+    async (req: Request, res: Response, next: NextFunction) => {
+        try {
+            const result = await articlesService.postArticle(req.body);
+            res.status(201).json(result);
+        } catch (error) {
+            next(error);
+        }
     },
 );
 

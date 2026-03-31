@@ -10,6 +10,7 @@
     "db:init": "psql -U postgres -d sql-practice -f src/db/schema.sql"
   },
   "dependencies": {
+    "dotenv": "^17.3.1",
     "express": "^5.2.1",
     "pg": "^8.20.0"
   },
