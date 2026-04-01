@@ -3,11 +3,6 @@ export interface PostArticleDao {
     text: string;
 }
 
-export interface PostArticleDto {
-    title: string;
-    text: string;
-}
-
 export interface Article {
     id: number;
     title: string;
