@@ -1,4 +1,4 @@
-export interface PostArticleDao {
+export interface CreateArticleDao {
     title: string;
     text: string;
 }

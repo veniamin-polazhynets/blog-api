@@ -2,13 +2,13 @@ import express, { NextFunction, Request, Response } from "express";
 import { pool } from "../db/db";
 import { articlesService } from "../services/articles.service";
 import { validate } from "../middleware/validation.middleware";
-import { postArticle } from "../schemas/articles/create-article.schema";
+import { createArticle } from "../schemas/articles/create-article.schema";
 
 export const articlesRouter = express.Router();
 
 articlesRouter.post(
     "/",
-    validate(postArticle),
+    validate(createArticle),
     async (req: Request, res: Response, next: NextFunction) => {
         try {
             const result = await articlesService.postArticle(req.body);

@@ -1,8 +1,8 @@
 import { pool } from "../db/db";
-import { Article, PostArticleDao } from "../types/article";
+import { Article, CreateArticleDao } from "../types/article";
 
 export const articlesRepository = {
-    async postArticle(dao: PostArticleDao): Promise<Article> {
+    async postArticle(dao: CreateArticleDao): Promise<Article> {
         const { title, text } = dao;
 
         const query =

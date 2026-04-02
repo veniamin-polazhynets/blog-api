@@ -1,5 +1,6 @@
 import { NextFunction, Request, Response } from "express";
 import { AppError } from "../utils/errors/app.error";
+import { NODE_ENV } from "../config/config";
 
 export const errorHandler = (
     error: Error,
@@ -7,7 +8,7 @@ export const errorHandler = (
     res: Response,
     next: NextFunction,
 ) => {
-    const isDev = process.env.NODE_ENV === "development";
+    const isDev = NODE_ENV === "development";
 
     if (isDev) {
         console.error(error);
@@ -15,6 +16,7 @@ export const errorHandler = (
 
     if (error instanceof AppError) {
         return res.status(error.statusCode).json({
+            statusCode: error.statusCode,
             reasonPhrase: error.reasonPhrase,
             error: error.message,
             ...(isDev && { stack: error.stack }),
