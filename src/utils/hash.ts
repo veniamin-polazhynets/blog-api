@@ -1,6 +1,5 @@
 import bcr from "bcrypt";
 import {} from "../types/jwt";
-import { JwtPayload } from "jsonwebtoken";
 
 export const bcrypt = {
     async hashPassword(password: string): Promise<string> {

@@ -19,7 +19,7 @@ export const usersRepository = {
 
     async findUserByEmail(email: string): Promise<User | undefined> {
         const query =
-            "SELECT id, email, username, created_at FROM users WHERE email = $1";
+            "SELECT id, email, username, password_hash, created_at FROM users WHERE email = $1";
 
         const { rows } = await pool.query(query, [email]);
 
@@ -28,7 +28,7 @@ export const usersRepository = {
 
     async findUserByUsername(username: string): Promise<User | undefined> {
         const query =
-            "SELECT id, email, username, created_at FROM users WHERE username = $1";
+            "SELECT id, email, username, password_hash, created_at FROM users WHERE username = $1";
 
         const { rows } = await pool.query(query, [username]);
 
