@@ -34,4 +34,13 @@ export const usersRepository = {
 
         return rows[0];
     },
+
+    async findUserById(id: number): Promise<User | undefined> {
+        const query =
+            "SELECT id, email, username, password_hash, created_at FROM users WHERE id = $1";
+
+        const { rows } = await pool.query(query, [id]);
+
+        return rows[0];
+    },
 };
