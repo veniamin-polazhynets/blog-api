@@ -6,7 +6,7 @@
   "author": "Veniamin Polazhynets",
   "license": "MIT",
   "scripts": {
-    "dev": "ts-node-dev src/index.ts",
+    "dev": "ts-node-dev --files src/index.ts",
     "db:init": "psql -U postgres -d sql-practice -f src/db/schema.sql"
   },
   "dependencies": {

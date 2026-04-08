@@ -1,9 +1,3 @@
-export interface CreateUserDao {
-    email: string;
-    username: string;
-    password_hash: string;
-}
-
 export interface User {
     id: number;
     email: string;
@@ -17,5 +11,19 @@ export interface UserResponse {
     email: string;
     username: string;
     created_at: string;
+}
+
+export interface UserLoginResponse extends UserResponse {
     token: string;
+}
+
+export interface CreateUserDao {
+    email: string;
+    username: string;
+    password_hash: string;
+}
+
+export interface UpdateUserDao {
+    email?: string;
+    username?: string;
 }

@@ -1,7 +1,7 @@
 import { usersRepository } from "../repositories/users.repository";
 import { LoginDto } from "../schemas/users/login.schema";
 import { RegistrationDto } from "../schemas/users/registration.schema";
-import { UserResponse } from "../types/user";
+import { UserLoginResponse } from "../types/user";
 import {
     BadRequestError,
     ConflictError,
@@ -11,7 +11,7 @@ import { bcrypt } from "../utils/hash";
 import { jwt } from "../utils/jwt";
 
 export const authService = {
-    async registration(dto: RegistrationDto): Promise<UserResponse> {
+    async registration(dto: RegistrationDto): Promise<UserLoginResponse> {
         const existingEmail = await usersRepository.findUserByEmail(dto.email);
 
         if (existingEmail) {
