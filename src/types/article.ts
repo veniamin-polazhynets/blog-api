@@ -1,18 +1,35 @@
-export interface CreateArticleDao {
-    title: string;
-    text: string;
-}
-
 export interface Article {
     id: number;
     title: string;
     text: string;
-    created_at: string;
+    authorId: number;
+    createdAt: string;
 }
 
 export interface ArticleResponse {
     id: number;
     title: string;
     text: string;
-    created_at: string;
+    authorId: number;
+    createdAt: string;
+}
+
+export interface CreateArticleDao {
+    title: string;
+    text: string;
+}
+
+export interface QueryArticleDao {
+    pageLimit: number;
+    pageOffset: number;
+}
+
+export interface ArticleArrayResponse {
+    data: ArticleResponse[];
+    meta: {
+        totalItems: number;
+        totalPages: number;
+        currentPage: number;
+        pageSize: number;
+    };
 }

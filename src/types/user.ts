@@ -2,15 +2,15 @@ export interface User {
     id: number;
     email: string;
     username: string;
-    password_hash: string;
-    created_at: string;
+    passwordHash: string;
+    createdAt: string;
 }
 
 export interface UserResponse {
     id: number;
     email: string;
     username: string;
-    created_at: string;
+    createdAt: string;
 }
 
 export interface UserLoginResponse extends UserResponse {
@@ -20,7 +20,7 @@ export interface UserLoginResponse extends UserResponse {
 export interface CreateUserDao {
     email: string;
     username: string;
-    password_hash: string;
+    passwordHash: string;
 }
 
 export interface UpdateUserDao {

@@ -31,7 +31,7 @@ export const authService = {
         const user = await usersRepository.createUser({
             email: dto.email,
             username: dto.username,
-            password_hash: hashedPassword,
+            passwordHash: hashedPassword,
         });
 
         const token = jwt.createToken(user.id);
@@ -40,7 +40,7 @@ export const authService = {
             id: user.id,
             email: user.email,
             username: user.username,
-            created_at: user.created_at,
+            createdAt: user.createdAt,
             token: token,
         };
     },
@@ -62,7 +62,7 @@ export const authService = {
 
         const isPasswordValid = await bcrypt.comparePasswords(
             dto.password,
-            user.password_hash,
+            user.passwordHash,
         );
 
         if (!isPasswordValid) {

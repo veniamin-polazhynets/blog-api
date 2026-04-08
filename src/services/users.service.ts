@@ -22,7 +22,7 @@ export const usersService = {
             id: user.id,
             email: user.email,
             username: user.username,
-            created_at: user.created_at,
+            createdAt: user.createdAt,
         };
     },
 
@@ -72,7 +72,7 @@ export const usersService = {
             id: updatedUser.id,
             email: updatedUser.email,
             username: updatedUser.username,
-            created_at: updatedUser.created_at,
+            createdAt: updatedUser.createdAt,
         };
     },
 
@@ -88,7 +88,7 @@ export const usersService = {
 
         const areHashesEqual = await bcrypt.comparePasswords(
             dto.password,
-            user.password_hash,
+            user.passwordHash,
         );
 
         if (areHashesEqual === false) {

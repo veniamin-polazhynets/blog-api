@@ -3,7 +3,7 @@ import { CreateUserDao, UpdateUserDao, User } from "../types/user";
 
 export const usersRepository = {
     async createUser(dao: CreateUserDao): Promise<User> {
-        const { email, username, password_hash } = dao;
+        const { email, username, passwordHash } = dao;
 
         const query =
             "INSERT INTO users (email, username, password_hash) VALUES ($1, $2, $3) RETURNING id, email, username, created_at";
@@ -11,10 +11,18 @@ export const usersRepository = {
         const { rows } = await pool.query(query, [
             email,
             username,
-            password_hash,
+            passwordHash,
         ]);
 
-        return rows[0];
+        const row = rows[0];
+
+        return {
+            id: row.id,
+            email: row.email,
+            username: row.username,
+            passwordHash: row.password_hash,
+            createdAt: row.created_at,
+        };
     },
 
     async findUserByEmail(email: string): Promise<User | undefined> {
@@ -23,7 +31,16 @@ export const usersRepository = {
 
         const { rows } = await pool.query(query, [email]);
 
-        return rows[0];
+        const row = rows[0];
+        if (!row) return undefined;
+
+        return {
+            id: row.id,
+            email: row.email,
+            username: row.username,
+            passwordHash: row.password_hash,
+            createdAt: row.created_at,
+        };
     },
 
     async findUserByUsername(username: string): Promise<User | undefined> {
@@ -32,7 +49,16 @@ export const usersRepository = {
 
         const { rows } = await pool.query(query, [username]);
 
-        return rows[0];
+        const row = rows[0];
+        if (!row) return undefined;
+
+        return {
+            id: row.id,
+            email: row.email,
+            username: row.username,
+            passwordHash: row.password_hash,
+            createdAt: row.created_at,
+        };
     },
 
     async findUserById(userId: number): Promise<User | undefined> {
@@ -41,7 +67,16 @@ export const usersRepository = {
 
         const { rows } = await pool.query(query, [userId]);
 
-        return rows[0];
+        const row = rows[0];
+        if (!row) return undefined;
+
+        return {
+            id: row.id,
+            email: row.email,
+            username: row.username,
+            passwordHash: row.password_hash,
+            createdAt: row.created_at,
+        };
     },
 
     async updateUser(userId: number, dao: UpdateUserDao): Promise<User> {
@@ -70,7 +105,15 @@ export const usersRepository = {
 
         const { rows } = await pool.query(query, values);
 
-        return rows[0];
+        const row = rows[0];
+
+        return {
+            id: row.id,
+            email: row.email,
+            username: row.username,
+            passwordHash: row.password_hash,
+            createdAt: row.created_at,
+        };
     },
 
     async deleteUser(userId: number): Promise<number> {
