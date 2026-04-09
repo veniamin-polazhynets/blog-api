@@ -33,3 +33,8 @@ export interface ArticleArrayResponse {
         pageSize: number;
     };
 }
+
+export interface UpdateArticleDao {
+    title?: string;
+    text?: string;
+}

@@ -101,7 +101,7 @@ export const usersRepository = {
         SET ${fields.join(", ")}
         WHERE id = $${index}
         RETURNING id, email, username, created_at
-    `;
+        `;
 
         const { rows } = await pool.query(query, values);
 

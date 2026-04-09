@@ -1,7 +1,13 @@
 import { articlesRepository } from "../repositories/articles.repository";
 import { CreateArticleDto } from "../schemas/articles/create-article.schema";
 import { QueryArticleDto } from "../schemas/articles/query-article.schema";
+import { UpdateArticleDto } from "../schemas/articles/update-article.schema";
 import { ArticleArrayResponse, ArticleResponse } from "../types/article";
+import {
+    BadRequestError,
+    ForbiddenError,
+    NotFoundError,
+} from "../utils/errors/http.errors";
 
 export const articlesService = {
     async createArticle(userId: number, dto: CreateArticleDto) {
@@ -31,5 +37,66 @@ export const articlesService = {
                 pageSize: dto.pageLimit,
             },
         };
+    },
+
+    async getArticleById(articleId: number): Promise<ArticleResponse> {
+        const article = await articlesRepository.findArticleById(articleId);
+
+        if (!article) {
+            throw new NotFoundError("Article not found");
+        }
+
+        return article;
+    },
+
+    async updateArticle(
+        articleId: number,
+        userId: number,
+        dto: UpdateArticleDto,
+    ): Promise<ArticleResponse> {
+        const article = await articlesRepository.findArticleById(articleId);
+
+        if (!article) {
+            throw new NotFoundError("Article not found");
+        }
+
+        if (userId !== article.authorId) {
+            throw new ForbiddenError("You can't edit this article");
+        }
+
+        if (!dto.title && !dto.text) {
+            throw new BadRequestError("Nothing to update");
+        }
+
+        const updatedArticle = await articlesRepository.updateArticle(
+            articleId,
+            userId,
+            dto,
+        );
+
+        if (!updatedArticle) {
+            throw new NotFoundError("Article not found");
+        }
+
+        return updatedArticle;
+    },
+
+    async deleteArticle(articleId: number, userId: number): Promise<boolean> {
+        const article = await articlesRepository.findArticleById(articleId);
+
+        if (!article) {
+            throw new NotFoundError("Article not found");
+        }
+
+        if (userId !== article.authorId) {
+            throw new ForbiddenError("You can't edit this article");
+        }
+
+        const result = await articlesRepository.deleteArticle(
+            articleId,
+            userId,
+        );
+
+        return result;
     },
 };
