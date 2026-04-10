@@ -5,49 +5,59 @@ import {
     QueryArticleDao,
     UpdateArticleDao,
 } from "../types/article";
+import { ArticleRow } from "../types/db-rows";
+
+const mapArticle = (row: ArticleRow): Article => {
+    return {
+        id: row.id,
+        title: row.title,
+        text: row.text,
+        authorId: row.author_id,
+        createdAt: row.created_at,
+    };
+};
 
 export const articlesRepository = {
     async createArticle(
         userId: number,
         dao: CreateArticleDao,
     ): Promise<Article> {
-        const { title, text } = dao;
+        const query = `
+            INSERT INTO articles (title, text, author_id)
+            VALUES ($1, $2, $3) 
+            RETURNING id, title, text, author_id, created_at
+        `;
 
-        const query =
-            "INSERT INTO articles (title, text, author_id) VALUES ($1, $2, $3) RETURNING id, title, text, author_id, created_at";
+        const values = [dao.title, dao.text, userId];
 
-        const { rows } = await pool.query(query, [title, text, userId]);
+        const { rows } = await pool.query(query, values);
 
         const row = rows[0];
 
-        return {
-            id: row.id,
-            title: row.title,
-            text: row.text,
-            authorId: row.author_id,
-            createdAt: row.created_at,
-        };
+        return mapArticle(row);
     },
 
-    async getAllArticles(dao: QueryArticleDao): Promise<Article[]> {
-        const { pageLimit, pageOffset } = dao;
+    async findAllArticles(dao: QueryArticleDao): Promise<Article[]> {
+        const query = `
+            SELECT id, title, text, author_id, created_at 
+            FROM articles 
+            ORDER BY created_at DESC 
+            LIMIT $1 
+            OFFSET $2
+        `;
 
-        const query =
-            "SELECT * FROM articles ORDER BY created_at DESC LIMIT $1 OFFSET $2";
+        const values = [dao.pageLimit, dao.pageOffset];
 
-        const { rows } = await pool.query(query, [pageLimit, pageOffset]);
+        const { rows } = await pool.query(query, values);
 
-        return rows.map((row) => ({
-            id: row.id,
-            title: row.title,
-            text: row.text,
-            authorId: row.author_id,
-            createdAt: row.created_at,
-        }));
+        return rows.map(mapArticle);
     },
 
     async countArticles(): Promise<number> {
-        const query = "SELECT COUNT(*) as count FROM articles";
+        const query = `
+            SELECT COUNT(*) as count 
+            FROM articles
+        `;
 
         const { rows } = await pool.query(query);
 
@@ -55,7 +65,11 @@ export const articlesRepository = {
     },
 
     async findArticleById(articleId: number): Promise<Article | undefined> {
-        const query = "SELECT * FROM articles WHERE id = $1";
+        const query = `
+            SELECT id, title, text, author_id, created_at 
+            FROM articles 
+            WHERE id = $1
+        `;
 
         const { rows } = await pool.query(query, [articleId]);
 
@@ -63,13 +77,7 @@ export const articlesRepository = {
 
         if (!row) return undefined;
 
-        return {
-            id: row.id,
-            title: row.title,
-            text: row.text,
-            authorId: row.author_id,
-            createdAt: row.created_at,
-        };
+        return mapArticle(row);
     },
 
     async updateArticle(
@@ -81,12 +89,12 @@ export const articlesRepository = {
         const values = [];
         let indexCounter = 1;
 
-        if (dao.title) {
+        if (dao.title !== undefined) {
             fields.push(`title = $${indexCounter++}`);
             values.push(dao.title);
         }
 
-        if (dao.text) {
+        if (dao.text !== undefined) {
             fields.push(`text = $${indexCounter++}`);
             values.push(dao.text);
         }
@@ -94,10 +102,10 @@ export const articlesRepository = {
         values.push(articleId, userId);
 
         const query = `
-        UPDATE articles 
-        SET ${fields.join(", ")} 
-        WHERE id = $${indexCounter++} AND author_id = $${indexCounter}
-        RETURNING id, title, text, author_id, created_at
+            UPDATE articles 
+            SET ${fields.join(", ")} 
+            WHERE id = $${indexCounter++} AND author_id = $${indexCounter}
+            RETURNING id, title, text, author_id, created_at
         `;
 
         const { rows } = await pool.query(query, values);
@@ -106,19 +114,18 @@ export const articlesRepository = {
 
         if (!row) return undefined;
 
-        return {
-            id: row.id,
-            title: row.title,
-            text: row.text,
-            authorId: row.author_id,
-            createdAt: row.created_at,
-        };
+        return mapArticle(row);
     },
 
     async deleteArticle(articleId: number, userId: number): Promise<boolean> {
-        const query = "DELETE FROM articles WHERE id = $1 AND author_id = $2";
+        const query = `
+            DELETE FROM articles 
+            WHERE id = $1 AND author_id = $2
+        `;
 
-        const result = await pool.query(query, [articleId, userId]);
+        const values = [articleId, userId];
+
+        const result = await pool.query(query, values);
 
         return result.rowCount !== null && result.rowCount > 0;
     },

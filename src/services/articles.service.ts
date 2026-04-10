@@ -22,7 +22,7 @@ export const articlesService = {
     },
 
     async getAllArticles(dto: QueryArticleDto): Promise<ArticleArrayResponse> {
-        const articles = await articlesRepository.getAllArticles(dto);
+        const articles = await articlesRepository.findAllArticles(dto);
         const totalItems = await articlesRepository.countArticles();
 
         const totalPages = Math.ceil(totalItems / dto.pageLimit);
