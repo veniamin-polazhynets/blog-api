@@ -1,40 +1,92 @@
 # Blog API (SQL Practice)
 A simple backend API built for practicing SQL and backend fundamentals. The project is based on a blogging concept.
 
+## Purpose
+This project was built to practice:
+- writing raw SQL queries
+- building layered backend architecture
+- working with PostgreSQL without ORM
+
 ## Tech Stack
 - Node.js
 - TypeScript
 - Express
 - PostgreSQL (raw SQL)
+- JWT
+- Zod
 
 ## Features
-- Create article (POST /articles)
+- Full CRUD for articles (create, read, update, delete)
+- User authentication (JWT)
+- User profile management
+- Pagination for articles
+- Input validation with Zod
+- Centralized error handling
 
-`more features soon...`
+## API Endpoints
+> Endpoints marked as "auth required" need JWT token in Authorization header.
+### Auth
+POST /auth/register
+
+POST /auth/login
+
+### Articles
+GET /articles
+
+GET /articles/:id
+
+POST /articles (auth required)
+
+PATCH /articles/:id (auth required)
+
+DELETE /articles/:id (auth required)
+
+### Users
+GET /users/me (auth required)
+
+PATCH /users/me (auth required)
+
+DELETE /users/me (auth required)
 
 ## Installation
 ```bash
-git clone https://github.com/Veniamin1411/blog-api.git
+git clone https://github.com/veniamin-polazhynets/blog-api.git
 cd blog-api
 yarn install
 ```
 
-## Database setup
+## Database Setup
 ```bash
 yarn db:init
 ```
 
+## Environment Variables
+Create .env file in project root:
+```bash
+NODE_ENV=development
+
+DB_USER=your-postgresql-username
+DB_HOST=localhost
+DB_NAME=your-postgresql-database-name
+DB_PASSWORD=your-postgresql-password
+DB_PORT=5432
+
+JWT_SECRET=your-jwt-secret-key
+
+PORT=5000
+```
+
 ## Roadmap
-- [ ] Articles CRUD
-    - [ ] Post article
-    - [ ] Get user articles
-    - [ ] Update article
-    - [ ] Delete article
-- [ ] User CRUD
-    - [ ] Create user (auth flow)
-    - [ ] Get current user profile
-    - [ ] Update current user profile
-    - [ ] Delete account
-- [ ] Centralized error handling middleware
-- [ ] Data validation with Zod
+- [x] Articles CRUD
+    - [x] Create article
+    - [x] Get user articles
+    - [x] Update article
+    - [x] Delete article
+- [x] User CRUD
+    - [x] Create user (auth flow)
+    - [x] Get current user profile
+    - [x] Update current user profile
+    - [x] Delete current user profile
+- [x] Centralized error handling middleware
+- [x] Data validation with Zod
 - [ ] Integration tests with Jest & Supertest
