@@ -10,8 +10,12 @@ import {
 } from "../utils/errors/http.errors";
 
 export const articlesService = {
-    async createArticle(userId: number, dto: CreateArticleDto) {
+    async createArticle(
+        userId: number,
+        dto: CreateArticleDto,
+    ): Promise<ArticleResponse> {
         const article = await articlesRepository.createArticle(userId, dto);
+
         return {
             id: article.id,
             title: article.title,
@@ -64,7 +68,7 @@ export const articlesService = {
             throw new ForbiddenError("You can't edit this article");
         }
 
-        if (!dto.title && !dto.text) {
+        if (dto.title === undefined && dto.text === undefined) {
             throw new BadRequestError("Nothing to update");
         }
 

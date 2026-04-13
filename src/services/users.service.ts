@@ -36,7 +36,7 @@ export const usersService = {
             throw new NotFoundError("User not found");
         }
 
-        if (!dto.email && !dto.username) {
+        if (dto.email === undefined && dto.username === undefined) {
             throw new BadRequestError("Nothing to update");
         }
 
@@ -67,6 +67,10 @@ export const usersService = {
         }
 
         const updatedUser = await usersRepository.updateUser(userId, dto);
+
+        if (!updatedUser) {
+            throw new NotFoundError("User not found");
+        }
 
         return {
             id: updatedUser.id,
