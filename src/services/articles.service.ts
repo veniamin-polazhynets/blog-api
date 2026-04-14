@@ -1,4 +1,5 @@
 import { articlesRepository } from "../repositories/articles.repository";
+import { usersRepository } from "../repositories/users.repository";
 import { CreateArticleDto } from "../schemas/articles/create-article.schema";
 import { QueryArticleDto } from "../schemas/articles/query-article.schema";
 import { UpdateArticleDto } from "../schemas/articles/update-article.schema";
@@ -8,6 +9,16 @@ import {
     ForbiddenError,
     NotFoundError,
 } from "../utils/errors/http.errors";
+
+const mathQueryOperations = {
+    pagesCounter(totalItems: number, pageLimit: number) {
+        return Math.ceil(totalItems / pageLimit);
+    },
+
+    currentPageCounter(pageOffset: number, pageLimit: number) {
+        return Math.floor(pageOffset / pageLimit) + 1;
+    },
+};
 
 export const articlesService = {
     async createArticle(
@@ -29,8 +40,51 @@ export const articlesService = {
         const articles = await articlesRepository.findAllArticles(dto);
         const totalItems = await articlesRepository.countArticles();
 
-        const totalPages = Math.ceil(totalItems / dto.pageLimit);
-        const currentPage = Math.floor(dto.pageOffset / dto.pageLimit) + 1;
+        const totalPages = mathQueryOperations.pagesCounter(
+            totalItems,
+            dto.pageLimit,
+        );
+        const currentPage = mathQueryOperations.currentPageCounter(
+            dto.pageOffset,
+            dto.pageLimit,
+        );
+
+        return {
+            data: articles,
+            meta: {
+                totalItems,
+                totalPages,
+                currentPage,
+                pageSize: dto.pageLimit,
+            },
+        };
+    },
+
+    async getAllArticlesByUserId(
+        userId: number,
+        dto: QueryArticleDto,
+    ): Promise<ArticleArrayResponse> {
+        const user = await usersRepository.findUserById(userId);
+
+        if (!user) {
+            throw new NotFoundError("User not found");
+        }
+
+        const articles = await articlesRepository.findAllArticlesByAuthorId(
+            userId,
+            dto,
+        );
+        const totalItems =
+            await articlesRepository.countArticlesByAuthorId(userId);
+
+        const totalPages = mathQueryOperations.pagesCounter(
+            totalItems,
+            dto.pageLimit,
+        );
+        const currentPage = mathQueryOperations.currentPageCounter(
+            dto.pageOffset,
+            dto.pageLimit,
+        );
 
         return {
             data: articles,

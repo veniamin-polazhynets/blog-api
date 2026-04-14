@@ -11,7 +11,23 @@ import {
 import { bcrypt } from "../utils/hash";
 
 export const usersService = {
-    async getUserProfile(userId: number): Promise<UserResponse> {
+    async getPublicUserProfile(
+        userId: number,
+    ): Promise<Omit<UserResponse, "email">> {
+        const user = await usersRepository.findUserById(userId);
+
+        if (!user) {
+            throw new NotFoundError("User not found");
+        }
+
+        return {
+            id: user.id,
+            username: user.username,
+            createdAt: user.createdAt,
+        };
+    },
+
+    async getCurrentUserProfile(userId: number): Promise<UserResponse> {
         const user = await usersRepository.findUserById(userId);
 
         if (!user) {

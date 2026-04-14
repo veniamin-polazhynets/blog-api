@@ -64,6 +64,38 @@ export const articlesRepository = {
         return Number(rows[0].count);
     },
 
+    async findAllArticlesByAuthorId(
+        authorId: number,
+        dao: QueryArticleDao,
+    ): Promise<Article[]> {
+        const query = `
+            SELECT id, title, text, author_id, created_at
+            FROM articles
+            WHERE author_id = $1
+            ORDER BY created_at DESC 
+            LIMIT $2
+            OFFSET $3
+        `;
+
+        const values = [authorId, dao.pageLimit, dao.pageOffset];
+
+        const { rows } = await pool.query(query, values);
+
+        return rows.map(mapArticle);
+    },
+
+    async countArticlesByAuthorId(authorId: number): Promise<number> {
+        const query = `
+            SELECT COUNT(*) as count 
+            FROM articles
+            WHERE author_id = $1
+        `;
+
+        const { rows } = await pool.query(query, [authorId]);
+
+        return Number(rows[0].count);
+    },
+
     async findArticleById(articleId: number): Promise<Article | undefined> {
         const query = `
             SELECT id, title, text, author_id, created_at 
@@ -117,13 +149,13 @@ export const articlesRepository = {
         return mapArticle(row);
     },
 
-    async deleteArticle(articleId: number, userId: number): Promise<boolean> {
+    async deleteArticle(articleId: number, authorId: number): Promise<boolean> {
         const query = `
             DELETE FROM articles 
             WHERE id = $1 AND author_id = $2
         `;
 
-        const values = [articleId, userId];
+        const values = [articleId, authorId];
 
         const result = await pool.query(query, values);
 

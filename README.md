@@ -42,6 +42,10 @@ PATCH /articles/:id (auth required)
 DELETE /articles/:id (auth required)
 
 ### Users
+GET /users/:id
+
+GET /users/:id/articles
+
 GET /users/me (auth required)
 
 PATCH /users/me (auth required)
