@@ -38,7 +38,8 @@ export const articlesService = {
 
     async getAllArticles(dto: QueryArticleDto): Promise<ArticleArrayResponse> {
         const articles = await articlesRepository.findAllArticles(dto);
-        const totalItems = await articlesRepository.countArticles();
+        const totalItems =
+            await articlesRepository.countArticlesWithFilters(dto);
 
         const totalPages = mathQueryOperations.pagesCounter(
             totalItems,

@@ -22,6 +22,9 @@ export interface CreateArticleDao {
 export interface QueryArticleDao {
     pageLimit: number;
     pageOffset: number;
+    search?: string;
+    sort?: "createdAt" | "title";
+    order?: "asc" | "desc";
 }
 
 export interface ArticleArrayResponse {

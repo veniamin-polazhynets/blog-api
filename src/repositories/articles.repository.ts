@@ -38,15 +38,51 @@ export const articlesRepository = {
     },
 
     async findAllArticles(dao: QueryArticleDao): Promise<Article[]> {
+        const conditions = [];
+        const values = [];
+        let indexCounter = 1;
+
+        if (dao.search) {
+            conditions.push(
+                `(title ILIKE $${indexCounter} OR text ILIKE $${indexCounter})`,
+            );
+            values.push(`%${dao.search}%`);
+            indexCounter++;
+        }
+
+        let whereClause = "";
+
+        if (conditions.length > 0) {
+            whereClause = `WHERE ${conditions.join(" AND ")}`;
+        }
+
+        const sortMap = {
+            createdAt: "created_at",
+            title: "title",
+        };
+
+        const sortKey = dao.sort ?? "createdAt";
+
+        const sortField = sortMap[sortKey];
+
+        let orderField: "ASC" | "DESC" = "DESC";
+
+        if (dao.order === "asc") {
+            orderField = "ASC";
+        } else if (dao.order === "desc") {
+            orderField = "DESC";
+        }
+
+        values.push(dao.pageLimit, dao.pageOffset);
+
         const query = `
             SELECT id, title, text, author_id, created_at 
             FROM articles 
-            ORDER BY created_at DESC 
-            LIMIT $1 
-            OFFSET $2
+            ${whereClause}
+            ORDER BY ${sortField} ${orderField}
+            LIMIT $${indexCounter++}
+            OFFSET $${indexCounter++}
         `;
-
-        const values = [dao.pageLimit, dao.pageOffset];
 
         const { rows } = await pool.query(query, values);
 
@@ -60,6 +96,36 @@ export const articlesRepository = {
         `;
 
         const { rows } = await pool.query(query);
+
+        return Number(rows[0].count);
+    },
+
+    async countArticlesWithFilters(dao: QueryArticleDao): Promise<number> {
+        const conditions = [];
+        const values = [];
+        let indexCounter = 1;
+
+        if (dao.search) {
+            conditions.push(
+                `(title ILIKE $${indexCounter} OR text ILIKE $${indexCounter})`,
+            );
+            values.push(`%${dao.search}%`);
+            indexCounter++;
+        }
+
+        let whereClause = "";
+
+        if (conditions.length > 0) {
+            whereClause = `WHERE ${conditions.join(" AND ")}`;
+        }
+
+        const query = `
+            SELECT COUNT(*) as count 
+            FROM articles
+            ${whereClause}
+        `;
+
+        const { rows } = await pool.query(query, values);
 
         return Number(rows[0].count);
     },
