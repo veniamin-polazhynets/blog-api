@@ -7,7 +7,7 @@
   "license": "MIT",
   "scripts": {
     "dev": "ts-node-dev --files src/index.ts",
-    "db:init": "psql -U postgres -d sql-practice -f src/db/schema.sql"
+    "db:init": "psql -U vp -d blog_api -f src/db/schema.sql"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",

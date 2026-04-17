@@ -31,7 +31,7 @@ articlesRouter.get(
     validateQuery(queryArticleSchema),
     async (req: Request, res: Response, next: NextFunction) => {
         try {
-            const articles = await articlesService.getAllArticles(
+            const articles = await articlesService.getArticles(
                 req.validatedQuery!,
             );
             res.status(200).json(articles);

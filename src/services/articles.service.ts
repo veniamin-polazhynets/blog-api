@@ -36,47 +36,12 @@ export const articlesService = {
         };
     },
 
-    async getAllArticles(dto: QueryArticleDto): Promise<ArticleArrayResponse> {
-        const articles = await articlesRepository.findAllArticles(dto);
-        const totalItems =
-            await articlesRepository.countArticlesWithFilters(dto);
-
-        const totalPages = mathQueryOperations.pagesCounter(
-            totalItems,
-            dto.pageLimit,
-        );
-        const currentPage = mathQueryOperations.currentPageCounter(
-            dto.pageOffset,
-            dto.pageLimit,
-        );
-
-        return {
-            data: articles,
-            meta: {
-                totalItems,
-                totalPages,
-                currentPage,
-                pageSize: dto.pageLimit,
-            },
-        };
-    },
-
-    async getAllArticlesByUserId(
-        userId: number,
+    async getArticles(
         dto: QueryArticleDto,
+        userId?: number,
     ): Promise<ArticleArrayResponse> {
-        const user = await usersRepository.findUserById(userId);
-
-        if (!user) {
-            throw new NotFoundError("User not found");
-        }
-
-        const articles = await articlesRepository.findAllArticlesByAuthorId(
-            userId,
-            dto,
-        );
-        const totalItems =
-            await articlesRepository.countArticlesByAuthorId(userId);
+        const articles = await articlesRepository.findArticles(dto, userId);
+        const totalItems = await articlesRepository.countArticles(dto, userId);
 
         const totalPages = mathQueryOperations.pagesCounter(
             totalItems,

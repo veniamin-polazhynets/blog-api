@@ -42,9 +42,9 @@ usersRouter.get(
     validateQuery(queryArticleSchema),
     async (req: Request, res: Response, next: NextFunction) => {
         try {
-            const articles = await articlesService.getAllArticlesByUserId(
-                +req.params.id,
+            const articles = await articlesService.getArticles(
                 req.validatedQuery!,
+                +req.params.id,
             );
             res.status(200).json(articles);
         } catch (error) {

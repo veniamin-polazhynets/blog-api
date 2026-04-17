@@ -19,7 +19,7 @@ const mapArticle = (row: ArticleRow): Article => {
 
 export const articlesRepository = {
     async createArticle(
-        userId: number,
+        authorId: number,
         dao: CreateArticleDao,
     ): Promise<Article> {
         const query = `
@@ -28,7 +28,7 @@ export const articlesRepository = {
             RETURNING id, title, text, author_id, created_at
         `;
 
-        const values = [dao.title, dao.text, userId];
+        const values = [dao.title, dao.text, authorId];
 
         const { rows } = await pool.query(query, values);
 
@@ -37,7 +37,10 @@ export const articlesRepository = {
         return mapArticle(row);
     },
 
-    async findAllArticles(dao: QueryArticleDao): Promise<Article[]> {
+    async findArticles(
+        dao: QueryArticleDao,
+        authorId?: number,
+    ): Promise<Article[]> {
         const conditions = [];
         const values = [];
         let indexCounter = 1;
@@ -47,6 +50,12 @@ export const articlesRepository = {
                 `(title ILIKE $${indexCounter} OR text ILIKE $${indexCounter})`,
             );
             values.push(`%${dao.search}%`);
+            indexCounter++;
+        }
+
+        if (authorId !== undefined) {
+            conditions.push(`author_id = $${indexCounter}`);
+            values.push(authorId);
             indexCounter++;
         }
 
@@ -89,18 +98,10 @@ export const articlesRepository = {
         return rows.map(mapArticle);
     },
 
-    async countArticles(): Promise<number> {
-        const query = `
-            SELECT COUNT(*) as count 
-            FROM articles
-        `;
-
-        const { rows } = await pool.query(query);
-
-        return Number(rows[0].count);
-    },
-
-    async countArticlesWithFilters(dao: QueryArticleDao): Promise<number> {
+    async countArticles(
+        dao: QueryArticleDao,
+        authorId?: number,
+    ): Promise<number> {
         const conditions = [];
         const values = [];
         let indexCounter = 1;
@@ -110,6 +111,12 @@ export const articlesRepository = {
                 `(title ILIKE $${indexCounter} OR text ILIKE $${indexCounter})`,
             );
             values.push(`%${dao.search}%`);
+            indexCounter++;
+        }
+
+        if (authorId !== undefined) {
+            conditions.push(`author_id = $${indexCounter}`);
+            values.push(authorId);
             indexCounter++;
         }
 
@@ -126,38 +133,6 @@ export const articlesRepository = {
         `;
 
         const { rows } = await pool.query(query, values);
-
-        return Number(rows[0].count);
-    },
-
-    async findAllArticlesByAuthorId(
-        authorId: number,
-        dao: QueryArticleDao,
-    ): Promise<Article[]> {
-        const query = `
-            SELECT id, title, text, author_id, created_at
-            FROM articles
-            WHERE author_id = $1
-            ORDER BY created_at DESC 
-            LIMIT $2
-            OFFSET $3
-        `;
-
-        const values = [authorId, dao.pageLimit, dao.pageOffset];
-
-        const { rows } = await pool.query(query, values);
-
-        return rows.map(mapArticle);
-    },
-
-    async countArticlesByAuthorId(authorId: number): Promise<number> {
-        const query = `
-            SELECT COUNT(*) as count 
-            FROM articles
-            WHERE author_id = $1
-        `;
-
-        const { rows } = await pool.query(query, [authorId]);
 
         return Number(rows[0].count);
     },
@@ -180,7 +155,7 @@ export const articlesRepository = {
 
     async updateArticle(
         articleId: number,
-        userId: number,
+        authorId: number,
         dao: UpdateArticleDao,
     ): Promise<Article | undefined> {
         const fields = [];
@@ -197,7 +172,7 @@ export const articlesRepository = {
             values.push(dao.text);
         }
 
-        values.push(articleId, userId);
+        values.push(articleId, authorId);
 
         const query = `
             UPDATE articles 

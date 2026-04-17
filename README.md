@@ -60,6 +60,19 @@ yarn install
 ```
 
 ## Database Setup
+Make sure you have PostgreSQL installed.
+
+Then create a database manually:
+```sql
+CREATE DATABASE your_database_name;
+```
+
+Once done, update the `db:init` script in package.json if needed:
+```bash
+psql -U your_username -d your_database_name -f src/db/schema.sql
+```
+
+Now you can run the script to create tables:
 ```bash
 yarn db:init
 ```
