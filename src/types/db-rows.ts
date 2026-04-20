@@ -13,3 +13,12 @@ export interface ArticleRow {
     author_id: number;
     created_at: string;
 }
+
+export interface ArticleJoinRow {
+    id: number;
+    title: string;
+    text: string;
+    author_id: number;
+    username: string;
+    created_at: string;
+}

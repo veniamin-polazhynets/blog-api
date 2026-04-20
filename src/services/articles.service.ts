@@ -3,7 +3,11 @@ import { usersRepository } from "../repositories/users.repository";
 import { CreateArticleDto } from "../schemas/articles/create-article.schema";
 import { QueryArticleDto } from "../schemas/articles/query-article.schema";
 import { UpdateArticleDto } from "../schemas/articles/update-article.schema";
-import { ArticleArrayResponse, ArticleResponse } from "../types/article";
+import {
+    ArticleArrayResponse,
+    ArticleResponse,
+    ArticleWithAuthor,
+} from "../types/article";
 import {
     BadRequestError,
     ForbiddenError,
@@ -63,8 +67,9 @@ export const articlesService = {
         };
     },
 
-    async getArticleById(articleId: number): Promise<ArticleResponse> {
-        const article = await articlesRepository.findArticleById(articleId);
+    async getArticleById(articleId: number): Promise<ArticleWithAuthor> {
+        const article =
+            await articlesRepository.findArticleByIdWithAuthor(articleId);
 
         if (!article) {
             throw new NotFoundError("Article not found");

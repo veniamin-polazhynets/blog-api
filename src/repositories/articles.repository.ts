@@ -1,11 +1,12 @@
 import { pool } from "../db/db";
 import {
     Article,
+    ArticleWithAuthor,
     CreateArticleDao,
     QueryArticleDao,
     UpdateArticleDao,
 } from "../types/article";
-import { ArticleRow } from "../types/db-rows";
+import { ArticleJoinRow, ArticleRow } from "../types/db-rows";
 
 const mapArticle = (row: ArticleRow): Article => {
     return {
@@ -13,6 +14,19 @@ const mapArticle = (row: ArticleRow): Article => {
         title: row.title,
         text: row.text,
         authorId: row.author_id,
+        createdAt: row.created_at,
+    };
+};
+
+const mapArticleWithAuthor = (row: ArticleJoinRow): ArticleWithAuthor => {
+    return {
+        id: row.id,
+        title: row.title,
+        text: row.text,
+        author: {
+            id: row.author_id,
+            username: row.username,
+        },
         createdAt: row.created_at,
     };
 };
@@ -138,6 +152,25 @@ export const articlesRepository = {
         if (!row) return undefined;
 
         return mapArticle(row);
+    },
+
+    async findArticleByIdWithAuthor(
+        articleId: number,
+    ): Promise<ArticleWithAuthor | undefined> {
+        const query = `
+            SELECT a.id, a.title, a.text, a.author_id, u.username, a.created_at
+            FROM articles a
+            JOIN users u ON a.author_id = u.id
+            WHERE a.id = $1
+        `;
+
+        const { rows } = await pool.query(query, [articleId]);
+
+        const row = rows[0];
+
+        if (!row) return undefined;
+
+        return mapArticleWithAuthor(row);
     },
 
     async updateArticle(

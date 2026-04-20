@@ -14,6 +14,17 @@ export interface ArticleResponse {
     createdAt: string;
 }
 
+export interface ArticleWithAuthor {
+    id: number;
+    title: string;
+    text: string;
+    author: {
+        id: number;
+        username: string;
+    };
+    createdAt: string;
+}
+
 export interface CreateArticleDao {
     title: string;
     text: string;
