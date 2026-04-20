@@ -17,6 +17,34 @@ const mapArticle = (row: ArticleRow): Article => {
     };
 };
 
+const buildArticleFilters = (dao: QueryArticleDao, authorId?: number) => {
+    const conditions = [];
+    const values = [];
+    let indexCounter = 1;
+
+    if (dao.search) {
+        conditions.push(
+            `(title ILIKE $${indexCounter} OR text ILIKE $${indexCounter})`,
+        );
+        values.push(`%${dao.search}%`);
+        indexCounter++;
+    }
+
+    if (authorId !== undefined) {
+        conditions.push(`author_id = $${indexCounter}`);
+        values.push(authorId);
+        indexCounter++;
+    }
+
+    let whereClause = "";
+
+    if (conditions.length > 0) {
+        whereClause = `WHERE ${conditions.join(" AND ")}`;
+    }
+
+    return { whereClause, values, indexCounter };
+};
+
 export const articlesRepository = {
     async createArticle(
         authorId: number,
@@ -41,29 +69,10 @@ export const articlesRepository = {
         dao: QueryArticleDao,
         authorId?: number,
     ): Promise<Article[]> {
-        const conditions = [];
-        const values = [];
-        let indexCounter = 1;
-
-        if (dao.search) {
-            conditions.push(
-                `(title ILIKE $${indexCounter} OR text ILIKE $${indexCounter})`,
-            );
-            values.push(`%${dao.search}%`);
-            indexCounter++;
-        }
-
-        if (authorId !== undefined) {
-            conditions.push(`author_id = $${indexCounter}`);
-            values.push(authorId);
-            indexCounter++;
-        }
-
-        let whereClause = "";
-
-        if (conditions.length > 0) {
-            whereClause = `WHERE ${conditions.join(" AND ")}`;
-        }
+        let { whereClause, values, indexCounter } = buildArticleFilters(
+            dao,
+            authorId,
+        );
 
         const sortMap = {
             createdAt: "created_at",
@@ -102,29 +111,7 @@ export const articlesRepository = {
         dao: QueryArticleDao,
         authorId?: number,
     ): Promise<number> {
-        const conditions = [];
-        const values = [];
-        let indexCounter = 1;
-
-        if (dao.search) {
-            conditions.push(
-                `(title ILIKE $${indexCounter} OR text ILIKE $${indexCounter})`,
-            );
-            values.push(`%${dao.search}%`);
-            indexCounter++;
-        }
-
-        if (authorId !== undefined) {
-            conditions.push(`author_id = $${indexCounter}`);
-            values.push(authorId);
-            indexCounter++;
-        }
-
-        let whereClause = "";
-
-        if (conditions.length > 0) {
-            whereClause = `WHERE ${conditions.join(" AND ")}`;
-        }
+        let { whereClause, values } = buildArticleFilters(dao, authorId);
 
         const query = `
             SELECT COUNT(*) as count 
