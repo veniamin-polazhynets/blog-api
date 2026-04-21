@@ -31,7 +31,7 @@ const mapArticleWithAuthor = (row: ArticleJoinRow): ArticleWithAuthor => {
     };
 };
 
-const buildArticleFilters = (dao: QueryArticleDao, authorId?: number) => {
+const buildWhereClause = (dao: QueryArticleDao, authorId?: number) => {
     const conditions = [];
     const values = [];
     let indexCounter = 1;
@@ -59,6 +59,23 @@ const buildArticleFilters = (dao: QueryArticleDao, authorId?: number) => {
     return { whereClause, values, indexCounter };
 };
 
+const buildOrderByClause = (dao: QueryArticleDao) => {
+    const sortMap = {
+        createdAt: "created_at",
+        title: "title",
+    };
+
+    const sortKey = dao.sort ?? "createdAt";
+
+    const sortField = sortMap[sortKey];
+
+    const orderField = dao.order === "asc" ? "ASC" : "DESC";
+
+    const orderByClause = `ORDER BY ${sortField} ${orderField}`;
+
+    return { orderByClause };
+};
+
 export const articlesRepository = {
     async createArticle(
         authorId: number,
@@ -83,27 +100,11 @@ export const articlesRepository = {
         dao: QueryArticleDao,
         authorId?: number,
     ): Promise<Article[]> {
-        let { whereClause, values, indexCounter } = buildArticleFilters(
+        let { whereClause, values, indexCounter } = buildWhereClause(
             dao,
             authorId,
         );
-
-        const sortMap = {
-            createdAt: "created_at",
-            title: "title",
-        };
-
-        const sortKey = dao.sort ?? "createdAt";
-
-        const sortField = sortMap[sortKey];
-
-        let orderField: "ASC" | "DESC" = "DESC";
-
-        if (dao.order === "asc") {
-            orderField = "ASC";
-        } else if (dao.order === "desc") {
-            orderField = "DESC";
-        }
+        const { orderByClause } = buildOrderByClause(dao);
 
         values.push(dao.pageLimit, dao.pageOffset);
 
@@ -111,7 +112,7 @@ export const articlesRepository = {
             SELECT id, title, text, author_id, created_at 
             FROM articles 
             ${whereClause}
-            ORDER BY ${sortField} ${orderField}
+            ${orderByClause}
             LIMIT $${indexCounter++}
             OFFSET $${indexCounter++}
         `;
@@ -125,7 +126,7 @@ export const articlesRepository = {
         dao: QueryArticleDao,
         authorId?: number,
     ): Promise<number> {
-        let { whereClause, values } = buildArticleFilters(dao, authorId);
+        let { whereClause, values } = buildWhereClause(dao, authorId);
 
         const query = `
             SELECT COUNT(*) as count 
