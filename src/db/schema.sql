@@ -13,3 +13,5 @@ CREATE TABLE IF NOT EXISTS articles (
     author_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     created_at TIMESTAMP DEFAULT NOW()
 );
+
+CREATE INDEX idx_articles_author_id ON articles(author_id);
