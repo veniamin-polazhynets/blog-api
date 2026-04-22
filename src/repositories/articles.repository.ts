@@ -44,6 +44,21 @@ const buildWhereClause = (dao: QueryArticleDao, authorId?: number) => {
         indexCounter++;
     }
 
+    if (dao.creationDate) {
+        const date = new Date(dao.creationDate);
+        date.setHours(0, 0, 0, 0);
+        const startOfDay = date;
+
+        const endOfDay = new Date(date);
+        endOfDay.setHours(23, 59, 59, 999);
+
+        conditions.push(
+            `(created_at >= $${indexCounter} AND created_at <= $${indexCounter + 1})`,
+        );
+        values.push(startOfDay, endOfDay);
+        indexCounter += 2;
+    }
+
     if (authorId !== undefined) {
         conditions.push(`author_id = $${indexCounter}`);
         values.push(authorId);

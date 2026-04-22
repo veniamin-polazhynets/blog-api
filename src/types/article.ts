@@ -34,6 +34,7 @@ export interface QueryArticleDao {
     pageLimit: number;
     pageOffset: number;
     search?: string;
+    creationDate?: Date;
     sort?: "createdAt" | "title";
     order?: "asc" | "desc";
 }
