@@ -1,3 +1,8 @@
+import dotenv from "dotenv";
+
+const envFile = process.env.NODE_ENV === "test" ? ".env.test" : ".env";
+dotenv.config({ path: envFile });
+
 export const NODE_ENV = process.env.NODE_ENV || "development";
 
 export const DB_USER = process.env.DB_USER;
@@ -16,4 +21,4 @@ if (!process.env.JWT_SECRET) {
 
 export const JWT_SECRET = process.env.JWT_SECRET;
 
-export const PORT = Number(process.env.PORT) || 5000;
+export const PORT = Number(process.env.PORT) || 8000;

@@ -8,8 +8,10 @@
   "scripts": {
     "dev": "ts-node-dev --files src/server.ts",
     "build": "tsc",
-    "test": "jest",
-    "db:init": "psql -U vp -d blog_api -f src/db/schema.sql"
+    "start": "node dist/src/server.js",
+    "test": "NODE_ENV=test jest --runInBand",
+    "db:init": "psql -U vp -d blog_api -f src/db/schema.sql",
+    "db:init:test": "psql -U vp -d test_blog_api -f src/db/schema.sql"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",

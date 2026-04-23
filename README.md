@@ -59,26 +59,31 @@ cd blog-api
 yarn install
 ```
 
-## Database Setup
+## Databases Setup
 Make sure you have PostgreSQL installed.
 
-Then create a database manually:
+Then create databases manually:
 ```sql
-CREATE DATABASE your_database_name;
+CREATE DATABASE your_database_name; 
+CREATE DATABASE your_test_database_name;
 ```
 
-Once done, update the `db:init` script in package.json if needed:
+Once done, update the `db:init` and `db:init:test` scripts in package.json if needed:
 ```bash
 psql -U your_username -d your_database_name -f src/db/schema.sql
+psql -U your_username -d your_test_database_name -f src/db/schema.sql
 ```
 
 Now you can run the script to create tables:
 ```bash
 yarn db:init
+yarn db:init:test
 ```
 
 ## Environment Variables
-Create .env file in project root:
+Create .env and .env.test files in project root.
+
+.env:
 ```bash
 NODE_ENV=development
 
@@ -90,7 +95,22 @@ DB_PORT=5432
 
 JWT_SECRET=your-jwt-secret-key
 
-PORT=5000
+PORT=3000
+```
+
+.env.test:
+```bash
+NODE_ENV=test
+
+DB_USER=your-postgresql-username
+DB_HOST=localhost
+DB_NAME=your-postgresql-test-database-name
+DB_PASSWORD=your-postgresql-password
+DB_PORT=5432
+
+JWT_SECRET=your-test-jwt-secret-key
+
+PORT=3001
 ```
 
 ## Roadmap
