@@ -11,12 +11,11 @@ import { articlesService } from "../services/articles.service";
 export const usersRouter = express.Router();
 
 usersRouter.get(
-    "/:id",
+    "/me",
+    authMiddleware,
     async (req: Request, res: Response, next: NextFunction) => {
         try {
-            const user = await usersService.getPublicUserProfile(
-                +req.params.id,
-            );
+            const user = await usersService.getCurrentUserProfile(req.user.id);
             res.status(200).json(user);
         } catch (error) {
             next(error);
@@ -25,11 +24,12 @@ usersRouter.get(
 );
 
 usersRouter.get(
-    "/me",
-    authMiddleware,
+    "/:id",
     async (req: Request, res: Response, next: NextFunction) => {
         try {
-            const user = await usersService.getCurrentUserProfile(req.user.id);
+            const user = await usersService.getPublicUserProfile(
+                +req.params.id,
+            );
             res.status(200).json(user);
         } catch (error) {
             next(error);

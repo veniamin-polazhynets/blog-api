@@ -1,29 +1,7 @@
 import request from "supertest";
 import { app } from "../app";
 import { pool } from "../db/db";
-import { RegistrationDto } from "../schemas/users/registration.schema";
-
-const generateCredentials = () => {
-    const random = +Date.now() + Math.random();
-
-    const credentials = {
-        email: `user${random}@gmail.com`,
-        username: `User${random}`,
-        password: `${random}`,
-    };
-
-    return credentials;
-};
-
-const registerUser = async (credentials: RegistrationDto) => {
-    const user = await request(app).post("/auth/register").send({
-        email: credentials.email,
-        username: credentials.username,
-        password: credentials.password,
-    });
-
-    return user;
-};
+import { generateCredentials, registerUser } from "./helpers";
 
 describe("Auth", () => {
     describe("POST /auth/register", () => {
