@@ -1,6 +1,7 @@
 import { RegistrationDto } from "../schemas/users/registration.schema";
 import request from "supertest";
 import { app } from "../app";
+import { CreateArticleDto } from "../schemas/articles/create-article.schema";
 
 export const generateCredentials = () => {
     const random = +Date.now() + Math.random();
@@ -22,6 +23,54 @@ export const registerUser = async (credentials: RegistrationDto) => {
     });
 
     return user;
+};
+
+const randomText = (length: number) => {
+    let result = "";
+    let characters =
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+    let charactersLength = characters.length;
+
+    for (let i = 0; i < length; i++) {
+        result += characters.charAt(
+            Math.floor(Math.random() * charactersLength),
+        );
+    }
+
+    return result;
+};
+
+export const generateArticleData = (
+    titleLength: number,
+    textLength: number,
+) => {
+    const articleData = {
+        title: `${randomText(titleLength)}`,
+        text: `${randomText(textLength)}`,
+    };
+
+    return articleData;
+};
+
+export const createArticle = async (
+    token: string,
+    articleData: Partial<CreateArticleDto>,
+) => {
+    const article = await request(app)
+        .post("/articles")
+        .set("Authorization", `Bearer ${token}`)
+        .send({
+            title: articleData.title,
+            text: articleData.text,
+        });
+
+    return article;
+};
+
+export const createManyArticles = async (count: number, token: string) => {
+    for (let i = 0; i < count; i++) {
+        await createArticle(token, generateArticleData(3, 100));
+    }
 };
 
 export const testUnauthorizedCases = () => {
