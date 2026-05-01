@@ -4,7 +4,7 @@ import { app } from "../app";
 import { CreateArticleDto } from "../schemas/articles/create-article.schema";
 
 export const generateCredentials = () => {
-    const random = +Date.now() + Math.random();
+    const random = Date.now().toString();
 
     const credentials = {
         email: `user${random}@gmail.com`,
@@ -71,6 +71,19 @@ export const createManyArticles = async (count: number, token: string) => {
     for (let i = 0; i < count; i++) {
         await createArticle(token, generateArticleData(3, 100));
     }
+};
+
+export const createArticlesHelper = async (count = 10) => {
+    const credentials = generateCredentials();
+
+    const user = await registerUser(credentials);
+
+    await createManyArticles(count, user.body.token);
+
+    return {
+        user,
+        token: user.body.token,
+    };
 };
 
 export const testUnauthorizedCases = (

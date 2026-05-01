@@ -3,7 +3,7 @@ import { app } from "../app";
 import { pool } from "../db/db";
 import {
     createArticle,
-    createManyArticles,
+    createArticlesHelper,
     generateArticleData,
     generateCredentials,
     registerUser,
@@ -159,11 +159,7 @@ describe("Articles", () => {
         });
 
         it("should apply default pagination", async () => {
-            const credentials = generateCredentials();
-
-            const user = await registerUser(credentials);
-
-            await createManyArticles(10, user.body.token);
+            await createArticlesHelper();
 
             const response = await request(app).get("/articles");
 
@@ -182,11 +178,7 @@ describe("Articles", () => {
         });
 
         it("should return correct meta based on pageLimit", async () => {
-            const credentials = generateCredentials();
-
-            const user = await registerUser(credentials);
-
-            await createManyArticles(10, user.body.token);
+            await createArticlesHelper();
 
             const response = await request(app).get("/articles?pageLimit=2");
 
@@ -205,11 +197,7 @@ describe("Articles", () => {
         });
 
         it("should return correct page based on pageOffset", async () => {
-            const credentials = generateCredentials();
-
-            const user = await registerUser(credentials);
-
-            await createManyArticles(10, user.body.token);
+            await createArticlesHelper();
 
             const response = await request(app).get("/articles?pageOffset=5");
 
@@ -228,11 +216,7 @@ describe("Articles", () => {
         });
 
         it("should return empty array when page is out of range", async () => {
-            const credentials = generateCredentials();
-
-            const user = await registerUser(credentials);
-
-            await createManyArticles(10, user.body.token);
+            await createArticlesHelper();
 
             const response = await request(app).get("/articles?pageOffset=10");
 
@@ -276,11 +260,7 @@ describe("Articles", () => {
         });
 
         it("should return articles by creationDate filter", async () => {
-            const credentials = generateCredentials();
-
-            const user = await registerUser(credentials);
-
-            await createManyArticles(10, user.body.token);
+            await createArticlesHelper();
 
             const today = new Date().toISOString().split("T")[0];
 

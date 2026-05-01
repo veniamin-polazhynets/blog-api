@@ -23,7 +23,7 @@ describe("Users", () => {
         });
 
         it("should return 404 when user does not exist", async () => {
-            const response = await request(app).get("/users/1");
+            const response = await request(app).get("/users/100");
 
             expect(response.status).toBe(404);
         });
@@ -68,6 +68,50 @@ describe("Users", () => {
             expect(response.body).toHaveProperty("email");
             expect(response.body).toHaveProperty("username");
             expect(response.body).toHaveProperty("createdAt");
+            expect(response.body.email).toBe("user@gmail.com");
+            expect(response.body.username).toBe("User");
+        });
+
+        it("should update only email and return 200", async () => {
+            const credentials = generateCredentials();
+
+            const user = await registerUser(credentials);
+
+            const response = await request(app)
+                .patch("/users/me")
+                .set("Authorization", `Bearer ${user.body.token}`)
+                .send({
+                    email: "user@gmail.com",
+                });
+
+            expect(response.status).toBe(200);
+            expect(response.body).toHaveProperty("id");
+            expect(response.body).toHaveProperty("email");
+            expect(response.body).toHaveProperty("username");
+            expect(response.body).toHaveProperty("createdAt");
+            expect(response.body.email).toBe("user@gmail.com");
+            expect(response.body.username).toBe(credentials.username);
+        });
+
+        it("should update only username and return 200", async () => {
+            const credentials = generateCredentials();
+
+            const user = await registerUser(credentials);
+
+            const response = await request(app)
+                .patch("/users/me")
+                .set("Authorization", `Bearer ${user.body.token}`)
+                .send({
+                    username: "User",
+                });
+
+            expect(response.status).toBe(200);
+            expect(response.body).toHaveProperty("id");
+            expect(response.body).toHaveProperty("email");
+            expect(response.body).toHaveProperty("username");
+            expect(response.body).toHaveProperty("createdAt");
+            expect(response.body.email).toBe(credentials.email);
+            expect(response.body.username).toBe("User");
         });
 
         it("should return 400 when there's nothing to update", async () => {

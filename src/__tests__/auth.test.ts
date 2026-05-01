@@ -8,7 +8,11 @@ describe("Auth", () => {
         it("should create user and return 201", async () => {
             const credentials = generateCredentials();
 
-            const response = await registerUser(credentials);
+            const response = await request(app).post("/auth/register").send({
+                email: credentials.email,
+                username: credentials.username,
+                password: credentials.password,
+            });
 
             expect(response.status).toBe(201);
             expect(response.body).toHaveProperty("id");
@@ -71,12 +75,9 @@ describe("Auth", () => {
 
             await registerUser(credentials);
 
-            const username = credentials.username;
-            const password = credentials.password;
-
             const response = await request(app).post("/auth/login").send({
-                login: username,
-                password: password,
+                login: credentials.username,
+                password: credentials.password,
             });
 
             expect(response.status).toBe(200);
