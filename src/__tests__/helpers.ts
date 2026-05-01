@@ -73,52 +73,70 @@ export const createManyArticles = async (count: number, token: string) => {
     }
 };
 
-export const testUnauthorizedCases = () => {
-    it("should return 401 when there's no authorization header", async () => {
-        generateCredentials();
+export const testUnauthorizedCases = (
+    method: "post" | "get" | "patch" | "delete",
+    url: string | (() => Promise<string>),
+) => {
+    const getUrl = async () => {
+        if (typeof url === "string") {
+            return url;
+        }
+        return await url();
+    };
 
-        const response = await request(app).get("/users/me");
+    it("should return 401 when there's no authorization header", async () => {
+        const url = await getUrl();
+
+        const response = await request(app)[method](url);
 
         expect(response.status).toBe(401);
     });
 
     it("should return 401 when authorization type is invalid", async () => {
+        const url = await getUrl();
+
         const credentials = generateCredentials();
 
         const user = await registerUser(credentials);
 
         const response = await request(app)
-            .get("/users/me")
+            [method](url)
             .set("Authorization", `Basic ${user.body.token}`);
 
         expect(response.status).toBe(401);
     });
 
     it("should return 401 when token is not provided", async () => {
+        const url = await getUrl();
+
         const credentials = generateCredentials();
 
         await registerUser(credentials);
 
         const response = await request(app)
-            .get("/users/me")
+            [method](url)
             .set("Authorization", `Bearer `);
 
         expect(response.status).toBe(401);
     });
 
     it("should return 401 when token is invalid or expired", async () => {
+        const url = await getUrl();
+
         const credentials = generateCredentials();
 
         const user = await registerUser(credentials);
 
         const response = await request(app)
-            .get("/users/me")
+            [method](url)
             .set("Authorization", `Bearer ${user.body.token + 1}`);
 
         expect(response.status).toBe(401);
     });
 
     it("should return 401 when user no longer exists", async () => {
+        const url = await getUrl();
+
         const credentials = generateCredentials();
 
         const user = await registerUser(credentials);
@@ -129,7 +147,7 @@ export const testUnauthorizedCases = () => {
             .send({ password: credentials.password });
 
         const response = await request(app)
-            .get("/users/me")
+            [method](url)
             .set("Authorization", `Bearer ${user.body.token}`);
 
         expect(response.status).toBe(401);

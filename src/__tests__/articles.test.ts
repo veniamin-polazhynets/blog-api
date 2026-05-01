@@ -112,7 +112,7 @@ describe("Articles", () => {
             expect(response.status).toBe(400);
         });
 
-        testUnauthorizedCases();
+        testUnauthorizedCases("post", "/articles");
     });
 
     describe("GET /articles", () => {
@@ -533,7 +533,17 @@ describe("Articles", () => {
             expect(response.status).toBe(404);
         });
 
-        testUnauthorizedCases();
+        testUnauthorizedCases("patch", async () => {
+            const credentials = generateCredentials();
+
+            const user = await registerUser(credentials);
+
+            const articleData = generateArticleData(3, 100);
+
+            const article = await createArticle(user.body.token, articleData);
+
+            return `/articles/${article.body.id}`;
+        });
     });
 
     describe("DELETE /articles/:id", () => {
@@ -589,7 +599,17 @@ describe("Articles", () => {
             expect(response.status).toBe(404);
         });
 
-        testUnauthorizedCases();
+        testUnauthorizedCases("delete", async () => {
+            const credentials = generateCredentials();
+
+            const user = await registerUser(credentials);
+
+            const articleData = generateArticleData(3, 100);
+
+            const article = await createArticle(user.body.token, articleData);
+
+            return `/articles/${article.body.id}`;
+        });
     });
 });
 

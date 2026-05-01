@@ -46,7 +46,7 @@ describe("Users", () => {
             expect(response.body).toHaveProperty("createdAt");
         });
 
-        testUnauthorizedCases();
+        testUnauthorizedCases("get", "/users/me");
     });
 
     describe("PATCH /users/me", () => {
@@ -143,7 +143,7 @@ describe("Users", () => {
             expect(response.status).toBe(409);
         });
 
-        testUnauthorizedCases();
+        testUnauthorizedCases("patch", "/users/me");
     });
 
     describe("DELETE /users/me", () => {
@@ -161,7 +161,7 @@ describe("Users", () => {
             expect(response.body).toHaveProperty("deletedUserId");
         });
 
-        testUnauthorizedCases();
+        testUnauthorizedCases("delete", "/users/me");
     });
 });
 
