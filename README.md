@@ -14,14 +14,18 @@ This project was built to practice:
 - PostgreSQL (raw SQL)
 - JWT
 - Zod
+- Jest & Supertest
 
 ## Features
 - Full CRUD for articles (create, read, update, delete)
 - User authentication (JWT)
+- Protected routes with authorization
 - User profile management
-- Pagination for articles
+- Pagination with limit/offset and metadata for articles
+- Filtering, search, and sorting for articles
 - Input validation with Zod
 - Centralized error handling
+- Integration testing
 
 ## API Endpoints
 > Endpoints marked as "auth required" need JWT token in Authorization header.
@@ -126,4 +130,4 @@ PORT=3001
     - [x] Delete current user profile
 - [x] Centralized error handling middleware
 - [x] Data validation with Zod
-- [ ] Integration tests with Jest & Supertest
+- [x] Integration tests with Jest & Supertest
