@@ -4,8 +4,12 @@ import { pool } from "../db/db";
 import {
     createArticle,
     createArticlesHelper,
+    createUser,
+    expectArticlesListBody,
+    expectArticlesListMeta,
     generateArticleData,
     generateCredentials,
+    generateFixedArticleData,
     registerUser,
     testUnauthorizedCases,
 } from "./helpers";
@@ -14,9 +18,7 @@ import { ArticleResponse } from "../types/article";
 describe("Articles", () => {
     describe("POST /articles", () => {
         it("should create article and return 201", async () => {
-            const credentials = generateCredentials();
-
-            const user = await registerUser(credentials);
+            const { user } = await createUser();
 
             const articleData = generateArticleData(3, 100);
 
@@ -37,9 +39,7 @@ describe("Articles", () => {
         });
 
         it("should return 400 when title is not provided", async () => {
-            const credentials = generateCredentials();
-
-            const user = await registerUser(credentials);
+            const { user } = await createUser();
 
             const articleData = generateArticleData(3, 100);
 
@@ -51,9 +51,7 @@ describe("Articles", () => {
         });
 
         it("should return 400 when text is not provided", async () => {
-            const credentials = generateCredentials();
-
-            const user = await registerUser(credentials);
+            const { user } = await createUser();
 
             const articleData = generateArticleData(3, 100);
 
@@ -65,9 +63,7 @@ describe("Articles", () => {
         });
 
         it("should return 400 when title length is too short", async () => {
-            const credentials = generateCredentials();
-
-            const user = await registerUser(credentials);
+            const { user } = await createUser();
 
             const articleData = generateArticleData(2, 100);
 
@@ -77,9 +73,7 @@ describe("Articles", () => {
         });
 
         it("should return 400 when title length is too long", async () => {
-            const credentials = generateCredentials();
-
-            const user = await registerUser(credentials);
+            const { user } = await createUser();
 
             const articleData = generateArticleData(101, 100);
 
@@ -89,9 +83,7 @@ describe("Articles", () => {
         });
 
         it("should return 400 when text length is too short", async () => {
-            const credentials = generateCredentials();
-
-            const user = await registerUser(credentials);
+            const { user } = await createUser();
 
             const articleData = generateArticleData(3, 99);
 
@@ -101,9 +93,7 @@ describe("Articles", () => {
         });
 
         it("should return 400 when text length is too long", async () => {
-            const credentials = generateCredentials();
-
-            const user = await registerUser(credentials);
+            const { user } = await createUser();
 
             const articleData = generateArticleData(3, 10001);
 
@@ -120,34 +110,20 @@ describe("Articles", () => {
             const response = await request(app).get("/articles");
 
             expect(response.status).toBe(200);
-            expect(response.body).toHaveProperty("data");
-            expect(response.body).toHaveProperty("meta");
-            expect(response.body.data).toEqual([]);
-            expect(response.body.meta).toHaveProperty("totalItems");
-            expect(response.body.meta).toHaveProperty("totalPages");
-            expect(response.body.meta).toHaveProperty("currentPage");
-            expect(response.body.meta).toHaveProperty("pageSize");
+            expectArticlesListBody(response);
+            expectArticlesListMeta(response);
         });
 
         it("should return data array, meta, and 200", async () => {
-            const credentials = generateCredentials();
+            const { user } = await createUser();
 
-            const user = await registerUser(credentials);
-
-            const articleData = generateArticleData(3, 100);
-
-            await createArticle(user.body.token, articleData);
+            await createArticle(user.body.token, generateArticleData(3, 100));
 
             const response = await request(app).get("/articles");
 
             expect(response.status).toBe(200);
-            expect(response.body).toHaveProperty("data");
-            expect(response.body).toHaveProperty("meta");
-            expect(response.body.data.length).toBe(1);
-            expect(response.body.meta).toHaveProperty("totalItems");
-            expect(response.body.meta).toHaveProperty("totalPages");
-            expect(response.body.meta).toHaveProperty("currentPage");
-            expect(response.body.meta).toHaveProperty("pageSize");
+            expectArticlesListBody(response, 1);
+            expectArticlesListMeta(response);
 
             const article = response.body.data[0];
 
@@ -164,17 +140,8 @@ describe("Articles", () => {
             const response = await request(app).get("/articles");
 
             expect(response.status).toBe(200);
-            expect(response.body).toHaveProperty("data");
-            expect(response.body).toHaveProperty("meta");
-            expect(response.body.data.length).toBe(5);
-            expect(response.body.meta).toHaveProperty("totalItems");
-            expect(response.body.meta).toHaveProperty("totalPages");
-            expect(response.body.meta).toHaveProperty("currentPage");
-            expect(response.body.meta).toHaveProperty("pageSize");
-            expect(response.body.meta.totalItems).toBe(10);
-            expect(response.body.meta.totalPages).toBe(2);
-            expect(response.body.meta.currentPage).toBe(1);
-            expect(response.body.meta.pageSize).toBe(5);
+            expectArticlesListBody(response, 5);
+            expectArticlesListMeta(response, 10, 2, 1, 5);
         });
 
         it("should return correct meta based on pageLimit", async () => {
@@ -183,17 +150,8 @@ describe("Articles", () => {
             const response = await request(app).get("/articles?pageLimit=2");
 
             expect(response.status).toBe(200);
-            expect(response.body).toHaveProperty("data");
-            expect(response.body).toHaveProperty("meta");
-            expect(response.body.data.length).toBe(2);
-            expect(response.body.meta).toHaveProperty("totalItems");
-            expect(response.body.meta).toHaveProperty("totalPages");
-            expect(response.body.meta).toHaveProperty("currentPage");
-            expect(response.body.meta).toHaveProperty("pageSize");
-            expect(response.body.meta.totalItems).toBe(10);
-            expect(response.body.meta.totalPages).toBe(5);
-            expect(response.body.meta.currentPage).toBe(1);
-            expect(response.body.meta.pageSize).toBe(2);
+            expectArticlesListBody(response, 2);
+            expectArticlesListMeta(response, 10, 5, 1, 2);
         });
 
         it("should return correct page based on pageOffset", async () => {
@@ -202,17 +160,8 @@ describe("Articles", () => {
             const response = await request(app).get("/articles?pageOffset=5");
 
             expect(response.status).toBe(200);
-            expect(response.body).toHaveProperty("data");
-            expect(response.body).toHaveProperty("meta");
-            expect(response.body.data.length).toBe(5);
-            expect(response.body.meta).toHaveProperty("totalItems");
-            expect(response.body.meta).toHaveProperty("totalPages");
-            expect(response.body.meta).toHaveProperty("currentPage");
-            expect(response.body.meta).toHaveProperty("pageSize");
-            expect(response.body.meta.totalItems).toBe(10);
-            expect(response.body.meta.totalPages).toBe(2);
-            expect(response.body.meta.currentPage).toBe(2);
-            expect(response.body.meta.pageSize).toBe(5);
+            expectArticlesListBody(response, 5);
+            expectArticlesListMeta(response, 10, 2, 2, 5);
         });
 
         it("should return empty array when page is out of range", async () => {
@@ -221,33 +170,20 @@ describe("Articles", () => {
             const response = await request(app).get("/articles?pageOffset=10");
 
             expect(response.status).toBe(200);
-            expect(response.body).toHaveProperty("data");
-            expect(response.body).toHaveProperty("meta");
-            expect(response.body.data).toEqual([]);
-            expect(response.body.meta).toHaveProperty("totalItems");
-            expect(response.body.meta).toHaveProperty("totalPages");
-            expect(response.body.meta).toHaveProperty("currentPage");
-            expect(response.body.meta).toHaveProperty("pageSize");
-            expect(response.body.meta.totalItems).toBe(10);
-            expect(response.body.meta.totalPages).toBe(2);
-            expect(response.body.meta.currentPage).toBe(3);
-            expect(response.body.meta.pageSize).toBe(5);
+            expectArticlesListBody(response);
+            expectArticlesListMeta(response, 10, 2, 3, 5);
         });
 
         it("should find articles based on search", async () => {
-            const credentials = generateCredentials();
+            const { user } = await createUser();
 
-            const user = await registerUser(credentials);
+            const articleAData = generateFixedArticleData("A");
 
-            await createArticle(user.body.token, {
-                title: "BBB",
-                text: "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
-            });
+            await createArticle(user.body.token, articleAData);
 
-            await createArticle(user.body.token, {
-                title: "AAA",
-                text: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
-            });
+            const articleBData = generateFixedArticleData("B");
+
+            await createArticle(user.body.token, articleBData);
 
             const response = await request(app).get("/articles?search=A");
 
@@ -275,19 +211,15 @@ describe("Articles", () => {
         });
 
         it("should sort articles by title asc", async () => {
-            const credentials = generateCredentials();
+            const { user } = await createUser();
 
-            const user = await registerUser(credentials);
+            const articleAData = generateFixedArticleData("A");
 
-            await createArticle(user.body.token, {
-                title: "BBB",
-                text: "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
-            });
+            await createArticle(user.body.token, articleAData);
 
-            await createArticle(user.body.token, {
-                title: "AAA",
-                text: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
-            });
+            const articleBData = generateFixedArticleData("B");
+
+            await createArticle(user.body.token, articleBData);
 
             const response = await request(app).get(
                 "/articles?sort=title&order=asc",
@@ -303,19 +235,15 @@ describe("Articles", () => {
         });
 
         it("should sort articles by title desc", async () => {
-            const credentials = generateCredentials();
+            const { user } = await createUser();
 
-            const user = await registerUser(credentials);
+            const articleAData = generateFixedArticleData("A");
 
-            await createArticle(user.body.token, {
-                title: "BBB",
-                text: "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
-            });
+            await createArticle(user.body.token, articleAData);
 
-            await createArticle(user.body.token, {
-                title: "AAA",
-                text: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
-            });
+            const articleBData = generateFixedArticleData("B");
+
+            await createArticle(user.body.token, articleBData);
 
             const response = await request(app).get(
                 "/articles?sort=title&order=desc",
@@ -331,39 +259,31 @@ describe("Articles", () => {
         });
 
         it("should apply all the filters", async () => {
-            const credentials = generateCredentials();
+            const { user } = await createUser();
 
-            const user = await registerUser(credentials);
+            const articleAData = generateFixedArticleData("A");
 
-            await createArticle(user.body.token, {
-                title: "AAA",
-                text: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
-            });
+            await createArticle(user.body.token, articleAData);
 
-            await createArticle(user.body.token, {
-                title: "BBB",
-                text: "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
-            });
+            const articleBData = generateFixedArticleData("B");
 
-            await createArticle(user.body.token, {
-                title: "CCC",
-                text: "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
-            });
+            await createArticle(user.body.token, articleBData);
 
-            await createArticle(user.body.token, {
-                title: "DDD",
-                text: "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
-            });
+            const articleCData = generateFixedArticleData("C");
 
-            await createArticle(user.body.token, {
-                title: "ABC",
-                text: "ABCABCABCABCABCABCABCABCABCABCABCABCABCABCABCABCABCABCABCABCABCABCABCABCABCABCABCABCABCABCABCABCABCABC",
-            });
+            await createArticle(user.body.token, articleCData);
 
-            await createArticle(user.body.token, {
-                title: "ABCD",
-                text: "ABCDABCDABCDABCDABCDABCDABCDABCDABCDABCDABCDABCDABCDABCDABCDABCDABCDABCDABCDABCDABCDABCDABCDABCDABCDABCDABCD",
-            });
+            const articleDData = generateFixedArticleData("D");
+
+            await createArticle(user.body.token, articleDData);
+
+            const articleABCData = generateFixedArticleData("ABC");
+
+            await createArticle(user.body.token, articleABCData);
+
+            const articleABCDData = generateFixedArticleData("ABCD");
+
+            await createArticle(user.body.token, articleABCDData);
 
             const today = new Date().toISOString().split("T")[0];
 
@@ -383,13 +303,12 @@ describe("Articles", () => {
 
     describe("GET /articles/:id", () => {
         it("should return article with author info and 200", async () => {
-            const credentials = generateCredentials();
+            const { user } = await createUser();
 
-            const user = await registerUser(credentials);
-
-            const articleData = generateArticleData(3, 100);
-
-            const article = await createArticle(user.body.token, articleData);
+            const article = await createArticle(
+                user.body.token,
+                generateArticleData(3, 100),
+            );
 
             const response = await request(app).get(
                 `/articles/${article.body.id}`,
@@ -424,13 +343,12 @@ describe("Articles", () => {
 
     describe("PATCH /articles/:id", () => {
         it("should update article and return 200", async () => {
-            const credentials = generateCredentials();
+            const { user } = await createUser();
 
-            const user = await registerUser(credentials);
-
-            const articleData = generateArticleData(3, 100);
-
-            const article = await createArticle(user.body.token, articleData);
+            const article = await createArticle(
+                user.body.token,
+                generateArticleData(3, 100),
+            );
 
             const response = await request(app)
                 .patch(`/articles/${article.body.id}`)
@@ -453,13 +371,12 @@ describe("Articles", () => {
         });
 
         it("should return 400 when there's nothing to update", async () => {
-            const credentials = generateCredentials();
+            const { user } = await createUser();
 
-            const user = await registerUser(credentials);
-
-            const articleData = generateArticleData(3, 100);
-
-            const article = await createArticle(user.body.token, articleData);
+            const article = await createArticle(
+                user.body.token,
+                generateArticleData(3, 100),
+            );
 
             const response = await request(app)
                 .patch(`/articles/${article.body.id}`)
@@ -470,17 +387,14 @@ describe("Articles", () => {
         });
 
         it("should return 403 when user tries to edit not their article", async () => {
-            const ownerCredentials = generateCredentials();
+            const { user: owner } = await createUser();
 
-            const owner = await registerUser(ownerCredentials);
+            const { user: currentUser } = await createUser();
 
-            const currentUserCredentials = generateCredentials();
-
-            const currentUser = await registerUser(currentUserCredentials);
-
-            const articleData = generateArticleData(3, 100);
-
-            const article = await createArticle(owner.body.token, articleData);
+            const article = await createArticle(
+                owner.body.token,
+                generateArticleData(3, 100),
+            );
 
             const response = await request(app)
                 .patch(`/articles/${article.body.id}`)
@@ -494,13 +408,9 @@ describe("Articles", () => {
         });
 
         it("should return 404 when article not found", async () => {
-            const credentials = generateCredentials();
+            const { user } = await createUser();
 
-            const user = await registerUser(credentials);
-
-            const articleData = generateArticleData(3, 100);
-
-            await createArticle(user.body.token, articleData);
+            await createArticle(user.body.token, generateArticleData(3, 100));
 
             const response = await request(app)
                 .patch("/articles/100")
@@ -514,13 +424,12 @@ describe("Articles", () => {
         });
 
         testUnauthorizedCases("patch", async () => {
-            const credentials = generateCredentials();
+            const { user } = await createUser();
 
-            const user = await registerUser(credentials);
-
-            const articleData = generateArticleData(3, 100);
-
-            const article = await createArticle(user.body.token, articleData);
+            const article = await createArticle(
+                user.body.token,
+                generateArticleData(3, 100),
+            );
 
             return `/articles/${article.body.id}`;
         });
@@ -528,13 +437,12 @@ describe("Articles", () => {
 
     describe("DELETE /articles/:id", () => {
         it("should delete article and return 204", async () => {
-            const credentials = generateCredentials();
+            const { user } = await createUser();
 
-            const user = await registerUser(credentials);
-
-            const articleData = generateArticleData(3, 100);
-
-            const article = await createArticle(user.body.token, articleData);
+            const article = await createArticle(
+                user.body.token,
+                generateArticleData(3, 100),
+            );
 
             const response = await request(app)
                 .delete(`/articles/${article.body.id}`)
@@ -544,17 +452,14 @@ describe("Articles", () => {
         });
 
         it("should return 403 when user tries to delete not their article", async () => {
-            const ownerCredentials = generateCredentials();
+            const { user: owner } = await createUser();
 
-            const owner = await registerUser(ownerCredentials);
+            const { user: currentUser } = await createUser();
 
-            const currentUserCredentials = generateCredentials();
-
-            const currentUser = await registerUser(currentUserCredentials);
-
-            const articleData = generateArticleData(3, 100);
-
-            const article = await createArticle(owner.body.token, articleData);
+            const article = await createArticle(
+                owner.body.token,
+                generateArticleData(3, 100),
+            );
 
             const response = await request(app)
                 .delete(`/articles/${article.body.id}`)
@@ -564,13 +469,9 @@ describe("Articles", () => {
         });
 
         it("should return 404 when article not found", async () => {
-            const credentials = generateCredentials();
+            const { user } = await createUser();
 
-            const user = await registerUser(credentials);
-
-            const articleData = generateArticleData(3, 100);
-
-            await createArticle(user.body.token, articleData);
+            await createArticle(user.body.token, generateArticleData(3, 100));
 
             const response = await request(app)
                 .delete("/articles/100")
@@ -580,13 +481,12 @@ describe("Articles", () => {
         });
 
         testUnauthorizedCases("delete", async () => {
-            const credentials = generateCredentials();
+            const { user } = await createUser();
 
-            const user = await registerUser(credentials);
-
-            const articleData = generateArticleData(3, 100);
-
-            const article = await createArticle(user.body.token, articleData);
+            const article = await createArticle(
+                user.body.token,
+                generateArticleData(3, 100),
+            );
 
             return `/articles/${article.body.id}`;
         });

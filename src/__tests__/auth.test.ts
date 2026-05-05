@@ -1,7 +1,7 @@
 import request from "supertest";
 import { app } from "../app";
 import { pool } from "../db/db";
-import { generateCredentials, registerUser } from "./helpers";
+import { createUser, generateCredentials, registerUser } from "./helpers";
 
 describe("Auth", () => {
     describe("POST /auth/register", () => {
@@ -53,16 +53,14 @@ describe("Auth", () => {
         });
 
         it("should return 409 when email already exists", async () => {
-            const firstUser = generateCredentials();
+            const { credentials: firstUserCredentials } = await createUser();
 
-            await registerUser(firstUser);
-
-            const secondUser = generateCredentials();
+            const secondUserCredentials = generateCredentials();
 
             const response = await request(app).post("/auth/register").send({
-                email: firstUser.email,
-                username: secondUser.username,
-                password: secondUser.password,
+                email: firstUserCredentials.email,
+                username: secondUserCredentials.username,
+                password: secondUserCredentials.password,
             });
 
             expect(response.status).toBe(409);
@@ -71,9 +69,7 @@ describe("Auth", () => {
 
     describe("POST /auth/login", () => {
         it("should generate token and return 200", async () => {
-            const credentials = generateCredentials();
-
-            await registerUser(credentials);
+            const { credentials } = await createUser();
 
             const response = await request(app).post("/auth/login").send({
                 login: credentials.username,
@@ -85,9 +81,7 @@ describe("Auth", () => {
         });
 
         it("should return 400 when username is invalid", async () => {
-            const credentials = generateCredentials();
-
-            await registerUser(credentials);
+            const { credentials } = await createUser();
 
             const response = await request(app).post("/auth/login").send({
                 login: "U",
@@ -98,9 +92,7 @@ describe("Auth", () => {
         });
 
         it("should return 400 when password is invalid", async () => {
-            const credentials = generateCredentials();
-
-            await registerUser(credentials);
+            const { credentials } = await createUser();
 
             const response = await request(app).post("/auth/login").send({
                 login: credentials.email,
@@ -111,9 +103,7 @@ describe("Auth", () => {
         });
 
         it("should return 401 when email does not exist", async () => {
-            const credentials = generateCredentials();
-
-            await registerUser(credentials);
+            const { credentials } = await createUser();
 
             const response = await request(app).post("/auth/login").send({
                 login: "user@gmail.com",
@@ -124,9 +114,7 @@ describe("Auth", () => {
         });
 
         it("should return 401 when username does not exist", async () => {
-            const credentials = generateCredentials();
-
-            await registerUser(credentials);
+            const { credentials } = await createUser();
 
             const response = await request(app).post("/auth/login").send({
                 login: "User",
@@ -137,9 +125,7 @@ describe("Auth", () => {
         });
 
         it("should return 401 when password is invalid", async () => {
-            const credentials = generateCredentials();
-
-            await registerUser(credentials);
+            const { credentials } = await createUser();
 
             const response = await request(app).post("/auth/login").send({
                 login: credentials.email,

@@ -1,5 +1,5 @@
 import { RegistrationDto } from "../schemas/users/registration.schema";
-import request from "supertest";
+import request, { Response } from "supertest";
 import { app } from "../app";
 import { CreateArticleDto } from "../schemas/articles/create-article.schema";
 
@@ -23,6 +23,14 @@ export const registerUser = async (credentials: RegistrationDto) => {
     });
 
     return user;
+};
+
+export const createUser = async () => {
+    const credentials = generateCredentials();
+
+    const user = await registerUser(credentials);
+
+    return { credentials, user };
 };
 
 const randomText = (length: number) => {
@@ -52,6 +60,15 @@ export const generateArticleData = (
     return articleData;
 };
 
+export const generateFixedArticleData = (repeatableString: string) => {
+    const fixedArticleData = {
+        title: `${repeatableString}`.repeat(3),
+        text: `${repeatableString}`.repeat(100),
+    };
+
+    return fixedArticleData;
+};
+
 export const createArticle = async (
     token: string,
     articleData: Partial<CreateArticleDto>,
@@ -74,9 +91,7 @@ export const createManyArticles = async (count: number, token: string) => {
 };
 
 export const createArticlesHelper = async (count = 10) => {
-    const credentials = generateCredentials();
-
-    const user = await registerUser(credentials);
+    const { user } = await createUser();
 
     await createManyArticles(count, user.body.token);
 
@@ -84,6 +99,44 @@ export const createArticlesHelper = async (count = 10) => {
         user,
         token: user.body.token,
     };
+};
+
+export const expectArticlesListBody = (
+    response: Response,
+    dataLength?: number,
+) => {
+    expect(response.body).toHaveProperty("data");
+    expect(response.body).toHaveProperty("meta");
+    if (dataLength !== undefined) {
+        expect(response.body.data.length).toBe(dataLength);
+    } else {
+        expect(response.body.data).toEqual([]);
+    }
+};
+
+export const expectArticlesListMeta = (
+    response: Response,
+    totalItems?: number,
+    totalPages?: number,
+    currentPage?: number,
+    pageSize?: number,
+) => {
+    expect(response.body.meta).toHaveProperty("totalItems");
+    expect(response.body.meta).toHaveProperty("totalPages");
+    expect(response.body.meta).toHaveProperty("currentPage");
+    expect(response.body.meta).toHaveProperty("pageSize");
+    if (totalItems !== undefined) {
+        expect(response.body.meta.totalItems).toBe(totalItems);
+    }
+    if (totalPages !== undefined) {
+        expect(response.body.meta.totalPages).toBe(totalPages);
+    }
+    if (currentPage !== undefined) {
+        expect(response.body.meta.currentPage).toBe(currentPage);
+    }
+    if (pageSize !== undefined) {
+        expect(response.body.meta.pageSize).toBe(pageSize);
+    }
 };
 
 export const testUnauthorizedCases = (
